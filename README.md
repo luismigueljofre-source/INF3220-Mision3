@@ -1,6 +1,6 @@
 # cheapGPT
 
-![tests](https://github.com/OWNER/REPO/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/luismigueljofre-source/INF3220-Mision3/actions/workflows/tests.yml/badge.svg)
 
 ## 1. De la Misión 2 a la Misión 3
 
