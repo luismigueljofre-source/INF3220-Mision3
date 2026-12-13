@@ -60,3 +60,29 @@ def test_tickets_for_filters_by_email(ticket_service):
     _submit(ticket_service)
     assert len(ticket_service.tickets_for("ana@example.com")) == 2
     assert ticket_service.tickets_for("nadie@example.com") == []
+
+def test_angry_message_with_three_exclamation_marks_gets_high_priority(ticket_service):
+    ticket = _submit(
+        ticket_service,
+        message="Esto no funciona!!!",
+        email="reclamo1@example.com",
+    )
+    assert ticket.priority == "alta"
+
+
+def test_angry_message_in_uppercase_gets_high_priority(ticket_service):
+    ticket = _submit(
+        ticket_service,
+        message="NADA FUNCIONA EN ESTA APP",
+        email="reclamo2@example.com",
+    )
+    assert ticket.priority == "alta"
+
+
+def test_message_with_two_exclamation_marks_keeps_low_priority(ticket_service):
+    ticket = _submit(
+        ticket_service,
+        message="Esto no funciona!!",
+        email="reclamo3@example.com",
+    )
+    assert ticket.priority == "baja"
