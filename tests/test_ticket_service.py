@@ -61,6 +61,26 @@ def test_tickets_for_filters_by_email(ticket_service):
     assert len(ticket_service.tickets_for("ana@example.com")) == 2
     assert ticket_service.tickets_for("nadie@example.com") == []
 
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Quiero un reembolso de mi plan",
+        "Quiero un REEMBOLSO de mi plan",
+        "Quiero un ReEmBoLsO de mi plan",
+    ],
+)
+def test_refund_request_gets_high_priority(ticket_service, message):
+    ticket = _submit(ticket_service, message, is_premium=False)
+    assert ticket.priority == "alta"
+
+
+def test_message_without_refund_keeps_low_priority(ticket_service):
+    ticket = _submit(
+        ticket_service,
+        "La app anda muy lenta",
+        is_premium=False,
+    )
+    assert ticket.priority == "baja"
 
 def test_angry_message_with_three_exclamation_marks_gets_high_priority(ticket_service):
     ticket = _submit(
