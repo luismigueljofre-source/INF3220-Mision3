@@ -81,3 +81,51 @@ def test_message_without_refund_keeps_low_priority(ticket_service):
         is_premium=False,
     )
     assert ticket.priority == "baja"
+
+def test_angry_message_with_three_exclamation_marks_gets_high_priority(ticket_service):
+    ticket = _submit(
+        ticket_service,
+        message="Esto no funciona!!!",
+        email="reclamo1@example.com",
+    )
+    assert ticket.priority == "alta"
+
+
+def test_angry_message_in_uppercase_gets_high_priority(ticket_service):
+    ticket = _submit(
+        ticket_service,
+        message="NADA FUNCIONA EN ESTA APP",
+        email="reclamo2@example.com",
+    )
+    assert ticket.priority == "alta"
+
+
+def test_message_with_two_exclamation_marks_keeps_low_priority(ticket_service):
+    ticket = _submit(
+        ticket_service,
+        message="Esto no funciona!!",
+        email="reclamo3@example.com",
+    )
+    assert ticket.priority == "baja"
+
+
+def test_premium_and_urgent_gets_critical_priority_and_replies(ticket_service):
+    ticket_es = _submit(
+        ticket_service,
+        message="Es urgente, no puedo entrar a mi cuenta.",
+        is_premium=True,
+        language="es",
+    )
+    assert ticket_es.priority == "critica"
+    assert "CRITICA" in ticket_es.auto_reply
+
+    ticket_en = _submit(
+        ticket_service,
+        message="This is URGENTE right now.",
+        email="otro@example.com",
+        is_premium=True,
+        language="en",
+    )
+
+    assert ticket_en.priority == "critica"
+    assert "CRITICAL" in ticket_en.auto_reply

@@ -4,6 +4,7 @@
 
   {% if ticket %}
     <p>Ticket creado: <span class="ticket-id">{{ ticket.id }}</span></p>
+    <p>Prioridad: {{ ticket.priority }}</p>
     <p>{{ ticket.auto_reply }}</p>
   {% endif %}
 
