@@ -90,11 +90,13 @@ class TicketService:
             raise ValueError("El email no es valido")
         if len(data.message.strip()) < MIN_MESSAGE_LENGTH:
             raise ValueError("El mensaje es demasiado corto")
-
     def _compute_priority(self, data: ComplaintData) -> str:
+        has_urgent = "urgente" in data.message.lower()
         is_angry = data.message.count("!") >= 3 or data.message.isupper()
 
-        if data.is_premium or "urgente" in data.message.lower() or is_angry:
+        if data.is_premium and has_urgent:
+            return "critica"
+        if data.is_premium or has_urgent or is_angry:
             return "alta"
         if data.previous_tickets > 3:
             return "media"
@@ -103,12 +105,14 @@ class TicketService:
     def _auto_reply(self, language: str, priority: str) -> str:
         if language == "en":
             replies = {
+                "critica": "CRITICAL alert: VIP + urgent! All hands on deck (figuratively, we're still cheap).",
                 "alta": "We got your complaint and it's on fire (priority-wise, we hope not literally).",
                 "media": "We got your complaint. You're a frequent flyer, we'll get to it soon-ish.",
                 "baja": "We got your complaint. It'll sit in the queue with the other cheap problems.",
             }
         else:
             replies = {
+                "critica": "Alerta CRITICA: cliente premium y urgente. Activamos modo emergencia (dentro de lo barato).",
                 "alta": "Recibimos tu reclamo y esta que arde (de prioridad, esperamos que no literal).",
                 "media": "Recibimos tu reclamo. Ya eres cliente frecuente del drama, lo veremos pronto.",
                 "baja": "Recibimos tu reclamo. Hara fila con los demas problemas baratos.",
