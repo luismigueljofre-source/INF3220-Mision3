@@ -90,12 +90,13 @@ class TicketService:
             raise ValueError("El email no es valido")
         if len(data.message.strip()) < MIN_MESSAGE_LENGTH:
             raise ValueError("El mensaje es demasiado corto")
-
     def _compute_priority(self, data: ComplaintData) -> str:
         has_urgent = "urgente" in data.message.lower()
+        is_angry = data.message.count("!") >= 3 or data.message.isupper()
+
         if data.is_premium and has_urgent:
             return "critica"
-        if data.is_premium or has_urgent:
+        if data.is_premium or has_urgent or is_angry:
             return "alta"
         if data.previous_tickets > 3:
             return "media"
